@@ -152,5 +152,14 @@ window.GRAPHEME_POSTS = [
   "date": "2026-11-18",
   "description": "Coding agents pass 63% of tests and finish under 8% of assignments in SWE-CoWork.",
   "url": "posts/swe-cowork.html"
+ },
+ {
+  "id": "PRG-2026-018",
+  "slug": "inkling-2-mini-loop",
+  "title": "Three passes and the model can code",
+  "category": "AI",
+  "date": "2026-11-22",
+  "description": "Inkling 2 Mini runs its middle layers three times; the loop is where the coding ability comes from.",
+  "url": "posts/inkling-2-mini-loop.html"
  }
 ];

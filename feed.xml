@@ -6,8 +6,16 @@
     <description>Field notes from Apsides Labs on AI, engineering and intelligent learning systems.</description>
     <language>en</language>
     <atom:link href="https://apsideslabs.github.io/grapheme/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Wed, 18 Nov 2026 01:30:00 +0000</lastBuildDate>
-                  <item>
+    <lastBuildDate>Sun, 22 Nov 2026 11:00:00 +0000</lastBuildDate>
+                    <item>
+    <title>Three passes and the model can code</title>
+    <link>https://apsideslabs.github.io/grapheme/posts/inkling-2-mini-loop.html</link>
+    <guid isPermaLink="true">https://apsideslabs.github.io/grapheme/posts/inkling-2-mini-loop.html</guid>
+    <pubDate>Sun, 22 Nov 2026 11:00:00 +0000</pubDate>
+    <category>AI</category>
+    <description>Inkling 2 Mini runs its middle layers three times; the loop is where the coding ability comes from.</description>
+  </item>
+<item>
     <title>Sixty-three per cent of the tests, seven per cent of the job</title>
     <link>https://apsideslabs.github.io/grapheme/posts/swe-cowork.html</link>
     <guid isPermaLink="true">https://apsideslabs.github.io/grapheme/posts/swe-cowork.html</guid>
