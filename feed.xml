@@ -6,8 +6,16 @@
     <description>Field notes from Apsides Labs on AI, engineering and intelligent learning systems.</description>
     <language>en</language>
     <atom:link href="https://apsideslabs.github.io/grapheme/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sun, 22 Nov 2026 11:00:00 +0000</lastBuildDate>
-                    <item>
+    <lastBuildDate>Tue, 24 Nov 2026 13:00:00 +0000</lastBuildDate>
+                      <item>
+    <title>The agent wrote kernel code. The verifier checked it.</title>
+    <link>https://apsideslabs.github.io/grapheme/posts/shirudo.html</link>
+    <guid isPermaLink="true">https://apsideslabs.github.io/grapheme/posts/shirudo.html</guid>
+    <pubDate>Tue, 24 Nov 2026 13:00:00 +0000</pubDate>
+    <category>Cybersecurity</category>
+    <description>Shirudo: an agent writes live Linux mitigations, and a verifier plus TPM attestation decide whether they run.</description>
+  </item>
+<item>
     <title>Three passes and the model can code</title>
     <link>https://apsideslabs.github.io/grapheme/posts/inkling-2-mini-loop.html</link>
     <guid isPermaLink="true">https://apsideslabs.github.io/grapheme/posts/inkling-2-mini-loop.html</guid>

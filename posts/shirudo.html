@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The agent wrote kernel code. The verifier checked it. — Grapheme</title>
+<meta name="description" content="OpenAI and Cisco released Shirudo, an open-source eBPF runtime that shields running Linux systems while patches are prepared. Six checks stand between the agent and the kernel.">
+<link rel="canonical" href="https://apsideslabs.github.io/grapheme/posts/shirudo.html">
+<meta name="theme-color" content="#131313">
+<meta name="author" content="Apsides Labs">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="article:published_time" content="2026-11-12">
+<meta property="article:section" content="Engineering">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Grapheme">
+<meta property="og:title" content="The agent wrote kernel code. The verifier checked it.">
+<meta property="og:description" content="OpenAI and Cisco released Shirudo, an open-source eBPF runtime that shields running Linux systems while patches are prepared. Six checks stand between the agent and the kernel.">
+<meta property="og:url" content="https://apsideslabs.github.io/grapheme/posts/shirudo.html">
+<meta property="og:image" content="https://apsideslabs.github.io/grapheme/assets/og/shirudo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nvidia's single point of failure">
+<meta name="twitter:description" content="OpenAI and Cisco released Shirudo, an open-source eBPF runtime that shields running Linux systems while patches are prepared. Six checks stand between the agent and the kernel.">
+<meta name="twitter:image" content="https://apsideslabs.github.io/grapheme/assets/og/shirudo.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+<script>
+  (function(){document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();
+</script>
+
+
+<link rel="manifest" href="../assets/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Grapheme — RSS" href="../feed.xml">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"The agent wrote kernel code. The verifier checked it.","description":"OpenAI and Cisco released Shirudo, an open-source eBPF runtime that shields running Linux systems while patches are prepared. Six checks stand between the agent and the kernel.","datePublished":"2026-11-24","dateModified":"2026-11-24","articleSection":"Cybersecurity","wordCount":1200,"author":{"@type":"Organization","name":"Apsides Labs","url":"https://apsideslabs.github.io/grapheme/"},"publisher":{"@type":"Organization","name":"Apsides Labs","logo":{"@type":"ImageObject","url":"https://apsideslabs.github.io/grapheme/assets/apsides-labs-logo.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://apsideslabs.github.io/grapheme/posts/shirudo.html"},"image":"https://apsideslabs.github.io/grapheme/assets/og/shirudo.png"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://apsideslabs.github.io/grapheme/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://apsideslabs.github.io/grapheme/blog.html"},{"@type":"ListItem","position":3,"name":"Cybersecurity","item":"https://apsideslabs.github.io/grapheme/tags/cybersecurity.html"},{"@type":"ListItem","position":4,"name":"The agent wrote kernel code. The verifier checked it."}]}</script>
+</head>
+<body>
+<div class="progress" data-progress aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" data-pagefind-ignore>
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img class="brand-icon" src="../assets/icon.svg?v=4" width="30" height="30" alt=""><img class="brand-word" src="../assets/logo.svg?v=4" width="1581" height="368" alt="Grapheme"></a>
+    <nav class="nav" data-nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../blog.html">Blog</a> &middot; <a href="../archive.html">Archive</a>
+      <a href="../search.html">Search</a>
+      <a href="../verify.html">Verify</a>
+      <a href="../about.html">Our Company</a>
+      <a href="../subscribe.html">RSS</a>
+      <a class="nav-cta" href="https://github.com/apsideslabs" rel="noopener">GitHub</a>
+    </nav>
+    <div class="header-tools">
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch to dark theme">
+        <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/></svg>
+        <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278"/> <path d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.73 1.73 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.73 1.73 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.73 1.73 0 0 0 1.097-1.097zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" data-menu-toggle type="button" aria-label="Open menu" aria-expanded="false">
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" data-pagefind-body>
+  <article class="wrap article" data-article>
+    <header class="article-header">
+      <span class="post-tags"><a class="tag" href="../tags/cybersecurity.html">Cybersecurity</a><a class="tag" href="../tags/ai.html">AI</a><a class="tag" href="../tags/engineering.html">Engineering</a></span>
+      <h1>The agent wrote kernel code. The verifier checked it.</h1>
+      <p class="dek">Shirudo lets a coding agent write live mitigations for unpatched Linux servers. The interesting part is the chain of checks that lets you run its code in your kernel at all.</p>
+      <div class="article-meta">
+        <span class="avatar" aria-hidden="true"><img src="../assets/apsides-mark.svg" width="20" height="20" alt=""></span>
+        <span><strong style="color:var(--ink)">Apsides Labs</strong></span>
+        <span>·</span>
+        <time datetime="2026-11-24">24 November 2026</time>
+        <span>·</span>
+        <span>8 min read</span>
+        <span>·</span>
+        <a href="../verify.html?id=PRG-2026-019" style="color:var(--accent);font-weight:700">PRG-2026-019</a>
+      </div>
+    </header>
+
+    <figure class="post-cover">
+      <img src="../assets/photos/shirudo.jpg" width="1400" height="788" alt="Server racks in a data centre, the class of machine Shirudo is built to shield.">
+      <figcaption class="photo-credit">Photo: Victorgrigas, CC BY-SA 3.0, via Wikimedia Commons.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>On 23 November OpenAI and Cisco released Shirudo — Japanese for shield — an open-source runtime that applies temporary mitigations to running Linux systems while permanent patches are prepared. In their demonstration, a shield written by OpenAI's Codex blocked an exploit against a live Elasticsearch service without a restart.</p>
+
+      <p>The reason that is interesting is not that an agent can write code. It is that the code ran inside a kernel, and that a chain of checks existed which made that safe enough to attempt.</p>
+
+      <h2>The problem it is aimed at</h2>
+
+      <p>Between disclosure and patch there is a window. Testing and deploying a fix can take days or weeks, and during that window an attacker and a legitimate user may need the same Linux operation. Block the operation outright and you take the service down yourself; allow it and you leave the hole open.</p>
+
+      <p>Shirudo's answer is a narrow mitigation rather than a blanket block: a small program that interrupts only the path the vulnerability needs. It is built on <strong>Tetragon</strong>, the eBPF security platform Isovalent open-sourced in 2022 and which underpins Cisco's Live Protect feature.</p>
+
+      <h2>Why eBPF is the right substrate, and the wrong one</h2>
+
+      <p>eBPF lets small programs load at defined points inside the kernel without changing kernel source, which is why it can protect a process that is already running. The kernel also <em>verifies</em> every eBPF program before it executes, which is the property that makes this more than a clever trick: an agent can write whatever it likes, and the verifier still decides whether it runs.</p>
+
+      <p>That is the same shape as the last two posts on this site. In the Gödel piece a model produced 663 theorems and Lean's kernel sorted them into true, repairable and false. In the coding-agent benchmark, tests separated partial delivery from finished work. Here the verifier is the thing standing between a language model and your operating system.</p>
+
+      <figure>
+        <img src="../assets/figures/shirudo-chain.png" width="1200" height="540" loading="lazy" alt="Six numbered steps: agent writes a shield, signature on a .bee package, OCI registry delivers it, eBPF verifier checks the program, TPM records the load, shield runs in the kernel.">
+        <figcaption>Six checks, and only the last one involves the agent's judgement.</figcaption>
+      </figure>
+
+      <h2>How it is built</h2>
+
+      <p>There is no permanently running daemon. An operator machine builds a shield — eBPF bytecode, or application bytecode for a runtime like Java — and ships it as a signed <code>.bee</code> package through an OCI registry. Each target pulls the package, validates the signature, and uses a TPM to keep a verifiable record of what was loaded and removed. Kernel security controls restrict unauthorised changes.</p>
+
+      <p>The design is deliberately boring in the places that matter: signing, attestation, and a verifier that is not written by the agent. The novel part is the loop around it — an agent that can read a disclosure, reproduce the exploit, try a mitigation, test whether the service still works, and iterate until it does.</p>
+
+      <h2>The demonstration</h2>
+
+      <p>Java4Shell, tracked as CVE-2026-114938, is a vulnerability in OpenJDK's Base64 decoder. The team fed the disclosure to Codex, which produced a Java bytecode shield that adds validation to the decoder's input, and attached it to a running Elasticsearch 9.5.5 process. The exploit attempt failed. Elasticsearch's own log recorded the guard:</p>
+
+      <pre><code>{"log.level": "WARN", "message": "Base64 guard installed on java.util.Base64$Decoder.decode0 (classfile)"}
+{"log.level": "WARN", "message": "Base64 guard rejected candidate: length=65, padding=1, remainder=1, alphabet=standard"}</code></pre>
+
+      <p>A rejected input, a service still answering, and an audit line that says what happened. For a security team that is the shape of a usable mitigation.</p>
+
+      <h2>What it does not do</h2>
+
+      <p>The limits are documented, and they matter more than the demo.</p>
+
+      <figure>
+        <img src="../assets/figures/shirudo-needs.png" width="1200" height="470" loading="lazy" alt="Three requirements: a TPM 2.0 on every target, Shirudo's kernel build, and a restart for Java services.">
+        <figcaption>Three preconditions before any of this works on your machines.</figcaption>
+      </figure>
+
+      <p><strong>Every target needs a TPM 2.0.</strong> There is no mode without one, which excludes older servers and virtual machines that have no virtual TPM. <strong>The kernel has to be yours.</strong> The signed-loader support lives in the BPF development tree plus Shirudo's patches, so a protected machine runs Shirudo's kernel build or one you maintain yourself. <strong>Java shields attach at JVM start.</strong> The demonstration needed no restart because the guard was attached to a running process; the documented route for a fleet picks a new shield up at each service's next start, which is a different claim from the headline.</p>
+
+      <figure>
+        <img src="../assets/figures/shirudo-status.png" width="1200" height="430" loading="lazy" alt="Two cards: shipped — open-source runtime, one-shot CLI, signed packages over OCI, TPM record; not yet — pre-release with no stable releases, and the demo was run by the tool's own authors.">
+        <figcaption>What exists today, and what is still a promise.</figcaption>
+      </figure>
+
+      <p>And the project is pre-release: no stable releases, no supported branches. Help Net Security also notes the obvious caveat that the people who built the tool ran the test and set its conditions — which is not a criticism, but it is a reason to treat the demonstration as a demonstration.</p>
+
+      <div class="callout">
+        <p><strong>The objection worth taking seriously.</strong> A security practitioner quoted by Bleeping Computer said the runtime-mitigation potential of eBPF is genuine, but questioned whether it is a good idea to let AI agents write rules that affect the kernel. That is the right question, and Shirudo's architecture is an answer to it rather than a dismissal: signatures, a verifier, kernel controls and a TPM record do not make the agent trustworthy. They make its output <em>checkable</em>, and checkable is what you actually need.</p>
+      </div>
+
+      <h2>Why this pattern will keep recurring</h2>
+
+      <p>Every domain where AI output has to be trusted is converging on the same design: let the model generate freely, then put a mechanical checker between the output and the consequence. Lean for proofs. Tests for code. A verifier and an attestation log for kernel changes.</p>
+
+      <p>What changes from domain to domain is who writes the checker and how much of the work it can absorb. That is the question to ask of the next announcement like this one, and the one the coverage usually skips: not "can the model do it", but "what checks it, and can I inspect them".</p>
+
+      <h2>Sources</h2>
+      <ul>
+        <li>OpenAI and Cisco, <a href="https://openai.com/index/introducing-shirudo/">Introducing Shirudo</a>, 23 November 2026.</li>
+        <li>Cisco Isovalent, <a href="https://isovalent.com/blog/post/cisco-openai-shirudo/">technical write-up with the Java4Shell walkthrough</a>.</li>
+        <li>The Hacker News, <a href="https://thehackernews.com/2026/11/openai-and-cisco-unveil-ai-assisted.html">AI-assisted Linux security tool</a>, 24 November 2026.</li>
+        <li>Bleeping Computer, <a href="https://www.bleepingcomputer.com/news/security/new-shirudo-tool-uses-ai-to-shield-unpatched-linux-systems-from-exploits/">practitioner reaction</a>; MATT.security, <a href="https://www.matt.security/blog/shirudo-explained">what it covers and what it does not</a>.</li>
+      </ul>
+    </div>
+
+
+
+
+
+
+
+
+
+
+    <section class="share-block" aria-labelledby="share-h">
+      <div class="share-head">
+        <h2 id="share-h">Share this post</h2>
+        <p>Save the card, or send the link. The QR code on the card opens this post&rsquo;s verification page.</p>
+      </div>
+      <div class="share-body">
+        <a class="share-card" href="../assets/share/shirudo.png" download="grapheme-shirudo.png"
+           aria-label="Download the shareable card for this post">
+          <img src="../assets/share/shirudo.png?v=1" width="1080" height="1530"
+               alt="Shareable card: The agent wrote kernel code. The verifier checked it. &mdash; Grapheme" loading="lazy">
+        </a>
+        <div class="share-side">
+          <div class="share-btns">
+            <button class="share-btn share-btn-primary" type="button" data-native-share
+                    data-url="https://apsideslabs.github.io/grapheme/posts/shirudo.html" data-title="The agent wrote kernel code. The verifier checked it."
+                    data-image="../assets/share/shirudo.png" data-filename="grapheme-shirudo.png"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5"/></svg>Share</button>
+            <a class="share-btn" href="https://twitter.com/intent/tweet?text=The%20token%20got%20cheaper.%20The%20work%20didn%27t.&amp;url=https%3A%2F%2Fapsideslabs.github.io%2Fposts%2Fshirudo.html" target="_blank" rel="noopener"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>X</a>
+            <a class="share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fapsideslabs.github.io%2Fposts%2Fshirudo.html" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="share-btn" href="https://wa.me/?text=The%20token%20got%20cheaper.%20The%20work%20didn%27t.%20https%3A%2F%2Fapsideslabs.github.io%2Fposts%2Fshirudo.html" target="_blank" rel="noopener"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>WhatsApp</a>
+            <a class="share-btn" href="https://t.me/share/url?url=https%3A%2F%2Fapsideslabs.github.io%2Fposts%2Fshirudo.html&amp;text=The%20token%20got%20cheaper.%20The%20work%20didn%27t." target="_blank" rel="noopener"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>Telegram</a>
+            <a class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fapsideslabs.github.io%2Fposts%2Fshirudo.html" target="_blank" rel="noopener"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>Facebook</a>
+            <a class="share-btn" href="mailto:?subject=The%20token%20got%20cheaper.%20The%20work%20didn%27t.&amp;body=The%20token%20got%20cheaper.%20The%20work%20didn%27t.%20https%3A%2F%2Fapsideslabs.github.io%2Fposts%2Fshirudo.html"><svg class="" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></svg>Email</a>
+            <button class="share-btn" type="button" data-copy-link="https://apsideslabs.github.io/grapheme/posts/shirudo.html"><svg class="" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1 1 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4 4 0 0 1-.128-1.287z"/> <path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243z"/></svg>Copy link</button>
+            <a class="share-btn" href="../assets/share/shirudo.png" download="grapheme-shirudo.png">Download card</a>
+          </div>
+          <p class="share-note"><strong>Share</strong> opens your device&rsquo;s share sheet and attaches the card image wherever that is supported &mdash; so the post travels, not just the link. The buttons below open a specific platform.</p>
+          <p class="share-verify">
+            <span class="pid-badge">POST ID PRG-2026-019</span>
+            <a href="../verify.html?id=PRG-2026-019">Verify this post &rarr;</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+                                <footer class="article-foot">
+      <div class="post-nav">
+        <a href="inkling-2-mini-loop.html"><span class="dir">&larr; Previous</span><span class="t">Three passes and the model can code</span></a>
+        <a class="next" href="../blog.html"><span class="dir">All &rarr;</span><span class="t">Every post</span></a>
+      </div>
+    </footer>
+  </article>
+</article>
+</article>
+</article>
+</article>
+</article>
+</article>
+</article>
+</article>
+</main>
+
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="wrap">
+    <div class="footer-bottom" style="border-top:none">
+      <span>&copy; <span data-year>2026</span> Grapheme. Built by <img class="credit-mark" src="../assets/apsides-mark.svg" width="16" height="16" alt="" aria-hidden="true"> Apsides Labs.</span>
+      <span><a href="../index.html">Home</a> · <a href="../blog.html">Blog</a> &middot; <a href="../archive.html">Archive</a> &middot; <a href="../search.html">Search</a> · <a href="../verify.html">Verify</a> · <a href="../about.html">Our Company</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/vendor/lenis.min.js" defer></script>
+<script src="../assets/main.js" defer></script>
+<script data-goatcounter="https://YOUR-CODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -161,5 +161,14 @@ window.GRAPHEME_POSTS = [
   "date": "2026-11-22",
   "description": "Inkling 2 Mini runs its middle layers three times; the loop is where the coding ability comes from.",
   "url": "posts/inkling-2-mini-loop.html"
+ },
+ {
+  "id": "PRG-2026-019",
+  "slug": "shirudo",
+  "title": "The agent wrote kernel code. The verifier checked it.",
+  "category": "Cybersecurity",
+  "date": "2026-11-24",
+  "description": "Shirudo: an agent writes live Linux mitigations, and a verifier plus TPM attestation decide whether they run.",
+  "url": "posts/shirudo.html"
  }
 ];
