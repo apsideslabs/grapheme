@@ -170,5 +170,14 @@ window.GRAPHEME_POSTS = [
   "date": "2026-11-24",
   "description": "Shirudo: an agent writes live Linux mitigations, and a verifier plus TPM attestation decide whether they run.",
   "url": "posts/shirudo.html"
+ },
+ {
+  "id": "PRG-2026-020",
+  "slug": "perplexity-time-machine",
+  "title": "A search engine that refuses to know what happened",
+  "category": "AI",
+  "date": "2026-11-26",
+  "description": "Time Machine freezes retrieval at a date; the contamination experiment behind it is the story.",
+  "url": "posts/perplexity-time-machine.html"
  }
 ];
