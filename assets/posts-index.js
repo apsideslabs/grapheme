@@ -179,5 +179,14 @@ window.GRAPHEME_POSTS = [
   "date": "2026-11-26",
   "description": "Time Machine freezes retrieval at a date; the contamination experiment behind it is the story.",
   "url": "posts/perplexity-time-machine.html"
+ },
+ {
+  "id": "PRG-2026-021",
+  "slug": "deepseek-math-v2",
+  "title": "Two verifiers, because the first one lied",
+  "category": "AI",
+  "date": "2026-11-29",
+  "description": "A proof verifier, a meta-verifier, and a generator trained to distrust itself.",
+  "url": "posts/deepseek-math-v2.html"
  }
 ];
