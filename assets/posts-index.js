@@ -188,5 +188,14 @@ window.GRAPHEME_POSTS = [
   "date": "2026-11-29",
   "description": "A proof verifier, a meta-verifier, and a generator trained to distrust itself.",
   "url": "posts/deepseek-math-v2.html"
+ },
+ {
+  "id": "PRG-2026-023",
+  "slug": "chronos-3",
+  "title": "The missing variable was a sentence",
+  "category": "AI",
+  "date": "2026-12-05",
+  "description": "Natural-language context as covariates: about 30% lower forecast error on fev-text.",
+  "url": "posts/chronos-3.html"
  }
 ];
